@@ -1,0 +1,39 @@
+{
+  "translation": "CEB",
+  "rules": [
+    {
+      "heading": "^(Hymn|Opening Hymn|Closing Hymn)\\b",
+      "action": "hymn"
+    },
+    {
+      "heading": "^(Scripture|Scripture Reading|Gospel Reading)\\b",
+      "action": "scripture"
+    },
+    {
+      "heading": "^Call to Worship\\b",
+      "action": "text",
+      "pagination": "lines"
+    },
+    {
+      "heading": "^Announcements\\b",
+      "action": "supplement",
+      "source": "announcements",
+      "single_slide": true,
+      "sentence_limit": "max-announcement-sentences"
+    },
+    {
+      "heading": "^(Welcome|Greeting|Prayer|Offering|Benediction|Prelude|Postlude)\\b",
+      "action": "text"
+    }
+  ],
+  "consolidation": [
+    {
+      "sections": [
+        "Prelude",
+        "Greeting"
+      ],
+      "include_preceding_image": true,
+      "title": "Prelude and Greeting"
+    }
+  ]
+}

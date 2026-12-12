@@ -1,0 +1,11 @@
+{
+  "word_limits": [
+    {
+      "sections": [
+        "Call to Worship"
+      ],
+      "max_words": 36
+    }
+  ],
+  "max_hymns": 7
+}
