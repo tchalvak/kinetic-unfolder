@@ -1,0 +1,17 @@
+{
+  "defaultTranslation": "CEB",
+  "defaultProvider": "api-bible",
+  "allowManualOverride": true,
+  "providers": {
+    "api-bible": {
+      "apiKeyEnv": "BIBLE_API_KEY",
+      "bibleIds": {}
+    },
+    "local": {
+      "directory": "./data/bibles"
+    },
+    "manual": {
+      "enabled": true
+    }
+  }
+}

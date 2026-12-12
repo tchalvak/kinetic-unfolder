@@ -1,0 +1,3 @@
+2026-12-12 — User reported: Scripture unavailable: Isaiah 61:1-4, 8-11 (Configure a licensed scripture provider endpoint.)
+Latest prompt: make it so
+Implement API.Bible, local Bible and manual override, CEB default, discontinuous verses, preview and attribution. Work on existing PR branch.
