@@ -1,3 +1,9 @@
 2026-12-12 — User reported: Scripture unavailable: Isaiah 61:1-4, 8-11 (Configure a licensed scripture provider endpoint.)
 Latest prompt: make it so
 Implement API.Bible, local Bible and manual override, CEB default, discontinuous verses, preview and attribution. Work on existing PR branch.
+
+2026-12-12 — Ok, what branch is this in now?
+
+When no bible verse api is provided, then just put the scripture text of the section into the slide, e.g. Isaiah 61:1-4, 8-11 would go into the slide.
+
+Mark the api fields as optional.

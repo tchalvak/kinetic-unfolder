@@ -87,9 +87,11 @@ def generate(sections, hymns, translation="CEB", provider=None):
         elif section.action == "scripture":
             reference = body or section.heading.split(":", 1)[-1]
             try:
-                if provider is None:
-                    raise ValueError("No scripture provider configured")
-                text, attribution = provider(reference, translation)
+                reading = provider(reference, translation) if provider is not None else None
+                if reading is None:
+                    add(section.heading, body)
+                    continue
+                text, attribution = reading
                 for paragraph in chunks(text):
                     add(f"{reference} — {attribution}", paragraph)
                 continue

@@ -20,5 +20,16 @@ def test_pipeline():
 def test_missing_provider():
     from engine import Section
     data, warnings = generate([Section("Scripture", ["John 1:1"], "scripture")], {})
-    assert warnings
+    assert not warnings
     assert len(Presentation(BytesIO(data)).slides) == 1
+
+
+def test_optional_scripture_provider():
+    from engine import Section
+    reference = "Isaiah 61:1-4, 8-11"
+    for provider in (None, lambda ref, tr: None):
+        data, warnings = generate([Section("Scripture", [reference], "scripture")], {}, provider=provider)
+        assert not warnings
+        deck = Presentation(BytesIO(data))
+        assert len(deck.slides) == 1
+        assert reference in [shape.text for shape in deck.slides[0].shapes if shape.has_text_frame]
