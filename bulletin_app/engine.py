@@ -1,5 +1,6 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from capabilities import settings, matches, section_setting, paginate, limit_sentences
 from io import BytesIO
 from docx import Document
 from pptx import Presentation
@@ -11,11 +12,19 @@ class Section:
     heading: str
     lines: list[str]
     action: str
+    images: list = field(default_factory=list)
+    rule: dict = field(default_factory=dict)
 
 def parse(source, rules):
     sections = []
     current = Section("Bulletin", [], "text")
-    for p in Document(source).paragraphs:
+    doc = Document(source)
+    pending = []
+    for p in doc.paragraphs:
+        for blip in p._p.xpath('.//a:blip'):
+            rid = blip.get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed')
+            if rid:
+                pending.append(doc.part.related_parts[rid].blob)
         value = p.text.strip()
         if not value:
             continue
@@ -23,12 +32,30 @@ def parse(source, rules):
         if rule or p.style.name.startswith("Heading"):
             if current.lines or current.heading != "Bulletin":
                 sections.append(current)
-            current = Section(value, [], rule["action"] if rule else "text")
+            current = Section(value, [], rule["action"] if rule else "text", pending, rule or {})
+            pending = []
         else:
             current.lines.append(value)
     if current.lines or current.heading != "Bulletin":
         sections.append(current)
     return sections
+
+
+def consolidate(sections, rules):
+    result = []
+    i = 0
+    while i < len(sections):
+        for rule in rules:
+            names = rule["sections"]
+            group = sections[i:i+len(names)]
+            if len(group) == len(names) and all(matches(s.heading, [n]) for s, n in zip(group, names)):
+                result.append(Section(rule["title"], [line for s in group for line in [s.heading, *s.lines]], "text", group[0].images if rule.get("include_preceding_image") else [], {"single_slide": True}))
+                i += len(names)
+                break
+        else:
+            result.append(sections[i])
+            i += 1
+    return result
 
 def chunks(text, limit=240):
     words = text.split()
@@ -60,19 +87,26 @@ def hymn_text(source):
         if text:
             yield text
 
-def generate(sections, hymns, translation="CEB", provider=None):
+def generate(sections, hymns, translation="CEB", provider=None, supplements=None, input_config=None, output_config=None):
+    input_config = input_config or settings("input_settings.json")
+    output_config = output_config or settings("output_settings.json")
+    supplements = supplements or {}
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
     warnings = []
-    def add(title, body):
+    def add(title, body, images=()):
         slide = deck.slides.add_slide(deck.slide_layouts[6])
+        minimum = section_setting(title, output_config["minimum_font_sizes"], "points", 0)
+        width = 7.5 if images else 12
+        if images:
+            slide.shapes.add_picture(BytesIO(images[-1]), Inches(8.5), Inches(1.7), width=Inches(4))
         for value, y, height, size in [(title, .35, 1.2, 30), (body, 1.7, 5.3, 32)]:
-            box = slide.shapes.add_textbox(Inches(.65), Inches(y), Inches(12), Inches(height))
+            box = slide.shapes.add_textbox(Inches(.65), Inches(y), Inches(width), Inches(height))
             frame = box.text_frame
             frame.word_wrap = True
             frame.text = value
             for p in frame.paragraphs:
-                p.font.size = Pt(size)
+                p.font.size = Pt(max(size, minimum))
     for i, section in enumerate(sections):
         if section.action == "skip":
             continue
@@ -84,6 +118,15 @@ def generate(sections, hymns, translation="CEB", provider=None):
                         add(section.heading, paragraph)
                 continue
             warnings.append(f"Missing hymn file: {section.heading}")
+        elif section.action == "supplement":
+            source = supplements.get(section.rule.get("source"))
+            if source:
+                source.seek(0)
+                body = "\n".join(hymn_text(source))
+            else:
+                warnings.append(f"Missing supplementary file: {section.heading}")
+            if section.rule.get("sentence_limit"):
+                body = limit_sentences(body, output_config[section.rule["sentence_limit"]])
         elif section.action == "scripture":
             reference = body or section.heading.split(":", 1)[-1]
             try:
@@ -97,8 +140,10 @@ def generate(sections, hymns, translation="CEB", provider=None):
                 warnings.append(f"Scripture unavailable: {reference} ({exc})")
         elif section.action != "text":
             raise ValueError(f"Unknown action: {section.action}")
-        for paragraph in chunks(body) or [""]:
-            add(section.heading, paragraph)
+        limit = section_setting(section.heading, input_config["word_limits"], "max_words", None)
+        pages = [body] if section.rule.get("single_slide") else paginate(body, limit) if limit is not None else chunks(body) or [""]
+        for paragraph in pages:
+            add(section.heading, paragraph, section.images)
     output = BytesIO()
     deck.save(output)
     return output.getvalue(), warnings

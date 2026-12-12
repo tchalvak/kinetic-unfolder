@@ -1,0 +1,11 @@
+{
+  "minimum_font_sizes": [
+    {
+      "sections": [
+        "Call to Worship"
+      ],
+      "points": 44
+    }
+  ],
+  "max-announcement-sentences": 6
+}

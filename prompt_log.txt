@@ -1,0 +1,29 @@
+2026-12-12
+make these configurable for testing:
+
+A sample input bulletin is ./data/'2026 12 13 Advent 3(1).doc'
+A sample input announcements is ./data/'2026 12 13 Announcements.pptx'
+A test case for a handmade output ppt is ./data/'2026 12 13 Service Joy.pptx'
+
+Add a global input settings config file for some section outputs to have a maximum words-before-overflow limit, with a list of sections that rule applies to.
+By default the word overflow limit for the call to worship section is 36 words.
+Add a global output settings config file that contains a list of applicable sections to a minimum output text size.
+Add a output config entry for max-announcement-sentences on announcements slide.
+By default the min font size for the call to worship section is 44pt.
+By default the max-announcements-sentences for the Announcements section is 6
+
+Use those config files, after creation, to inform the behavior of the outputting.
+
+Also the hymnal ppts, there could be a variable amount of hymns between 0 and 7, so add functionality to upload multiple hymn lyric ppts, but optionally as some services may have no hymns.
+
+Whenever there are hymns uploaded, try to show an error when the number of hymn .ppt files uploaded does not match the number of hymns listed in the bulletin.
+
+For the bulletin, add a rule to consolidate the prelude section and the greeting section and the bulletin image right before them into a single slide (a consolidation/merge rule)
+
+For the call to worship add a way to split that section into multiple slides of call and response, min 44pt font, maximum words per slide 36 words, if the word max is exceeded then overflow onto a next slide.
+
+add rule: Announcements section in resultant doc should result in a single slide with a few announcements consolidated onto it, number based on the config limit.
+
+As we go, add a prompt_log.txt and whenever you make a commit add the latest prompt to the prompt_log.txt
+
+treat **consolidation, pagination, font sizing, and supplementary document insertion as reusable rule capabilities**
