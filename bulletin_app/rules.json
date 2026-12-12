@@ -1,0 +1,17 @@
+{
+  "translation": "CEB",
+  "rules": [
+    {
+      "heading": "^(Hymn|Opening Hymn|Closing Hymn)\\b",
+      "action": "hymn"
+    },
+    {
+      "heading": "^(Scripture|Scripture Reading|Gospel Reading)\\b",
+      "action": "scripture"
+    },
+    {
+      "heading": "^(Welcome|Announcements|Call to Worship|Prayer|Offering|Benediction|Prelude|Postlude)\\b",
+      "action": "text"
+    }
+  ]
+}
