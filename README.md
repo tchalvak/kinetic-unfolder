@@ -9,7 +9,7 @@ source .venv/bin/activate
 pip install -r bulletin_app/requirements.txt
 
 # Make executable
-sudo chmod ug+rwXx ./run
+sudo chmod ug+rwXx ./run.sh
 
 # Run
 
