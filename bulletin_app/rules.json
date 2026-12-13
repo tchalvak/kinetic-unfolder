@@ -2,7 +2,7 @@
   "translation": "CEB",
   "rules": [
     {
-      "heading": "^(Hymn|Opening Hymn|Closing Hymn)\\b",
+      "heading": "(?i)^(Hymn|Opening Hymn|Closing Hymn|CHOIR ANTHEM|HYMN OF RESPONSE|Prayer Hymn)\\b",
       "action": "hymn"
     },
     {
