@@ -9,8 +9,8 @@ config_text = st.text_area("Section rules (JSON)", (Path(__file__).parent / "rul
 bulletin = st.file_uploader("Church bulletin", type=["doc", "docx"])
 announcements = st.file_uploader("Announcements", type=["ppt", "pptx"])
 files = st.file_uploader("Optional hymn files in bulletin order", type=["ppt", "pptx"], accept_multiple_files=True)
-endpoint = st.text_input("Licensed scripture provider endpoint (HTTPS)")
-token = st.text_input("Provider token", type="password")
+endpoint = st.text_input("Optional Licensed scripture provider endpoint (HTTPS)")
+token = st.text_input("Optional Provider token", type="password")
 if bulletin:
     try:
         config = json.loads(config_text)
