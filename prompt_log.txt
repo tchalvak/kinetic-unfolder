@@ -27,3 +27,19 @@ add rule: Announcements section in resultant doc should result in a single slide
 As we go, add a prompt_log.txt and whenever you make a commit add the latest prompt to the prompt_log.txt
 
 treat **consolidation, pagination, font sizing, and supplementary document insertion as reusable rule capabilities**
+
+2026-12-12
+Pull branch main and update.
+Then move to a new branch and make all new changes there
+
+Broaden the header matches for hymns to be case insensitive.
+For hymns, allow a leading * character and spaces.
+Allow: Prayer Hymn|Opening Hymn|Choir Anthem|Hymn Of Response
+
+Ensure that with hymn sections if a line listing verses or that contains the word verses occurs, it ends that hymn section parsing and a new section will then commence after that. For example (Verses 1, 2, & 4) or (All verses) or (Verses *) or (all verses)  220 ends a hymn section.
+
+Make the postlude section a case where the text limit does not apply and can be exceeded. Postlude can thus contain all remaining content from the bulletin.
+
+Allow arbitrary unknown sections like: PASTORAL PRAYER/LORD'S PRAYER
+
+PR on completion.

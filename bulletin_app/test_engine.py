@@ -22,3 +22,34 @@ def test_missing_provider():
     data, warnings = generate([Section("Scripture", ["John 1:1"], "scripture")], {})
     assert warnings
     assert len(Presentation(BytesIO(data)).slides) == 1
+
+
+def test_hymn_boundaries_and_postlude():
+    import json
+    from pathlib import Path
+    rules = json.loads(Path(__file__).with_name("rules.json").read_text())["rules"]
+    doc = Document()
+    for title, marker in [("* opening hymn", "(Verses 1, 2, & 4)"), ("  * Prayer Hymn", "(All verses)"), ("CHOIR ANTHEM", "(Verses *)"), ("Hymn Of Response", "(all verses)  220")]:
+        doc.add_paragraph(title)
+        doc.add_paragraph("Song title")
+        doc.add_paragraph(marker)
+        doc.add_paragraph("PASTORAL PRAYER/LORD'S PRAYER")
+        doc.add_paragraph("Prayer content")
+    doc.add_paragraph("Postlude")
+    long_text = "remaining content " * 100
+    doc.add_paragraph(long_text)
+    doc.add_paragraph("ANNOUNCEMENTS")
+    doc.add_paragraph("Final notice")
+    source = BytesIO()
+    doc.save(source)
+    source.seek(0)
+    sections = parse(source, rules)
+    assert len(sections) == 9
+    assert sum(s.action == "hymn" for s in sections) == 4
+    assert all(s.lines[-1].lower().find("verses") >= 0 for s in sections if s.action == "hymn")
+    assert sections[1].heading == "PASTORAL PRAYER/LORD'S PRAYER"
+    assert sections[-1].lines[-2:] == ["ANNOUNCEMENTS", "Final notice"]
+    data, _ = generate([sections[-1]], {})
+    slides = Presentation(BytesIO(data)).slides
+    assert len(slides) == 1
+    assert "Final notice" in slides[0].shapes[1].text

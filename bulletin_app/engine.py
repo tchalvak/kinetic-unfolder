@@ -15,6 +15,13 @@ class Section:
     images: list = field(default_factory=list)
     rule: dict = field(default_factory=dict)
 
+def unknown_heading(value):
+    # Conservative fallback for unstyled uppercase bulletin headings.
+    letters = [c for c in value if c.isalpha()]
+    return (len(letters) >= 3 and all(c.isupper() for c in letters)
+            and len(value.split()) <= 12 and not value.endswith((".", "!", "?"))
+            and not re.match(r"^(?:L|P|ALL|LEADER|PEOPLE|RESPONSE)\s*:", value))
+
 def parse(source, rules):
     sections = []
     current = Section("Bulletin", [], "text")
@@ -28,14 +35,25 @@ def parse(source, rules):
         value = p.text.strip()
         if not value:
             continue
+        if current.rule.get("consume_remaining"):
+            current.lines.append(value)
+            continue
         rule = next((r for r in rules if re.search(r["heading"], value, re.I)), None)
-        if rule or p.style.name.startswith("Heading"):
+        if current.action == "hymn" and not rule and re.search(current.rule.get("end_after", r"\bverses?\b"), value, re.I):
+            current.lines.append(value)
+            sections.append(current)
+            current = Section("Bulletin", [], "text")
+            continue
+        if rule or p.style.name.startswith("Heading") or (current.action != "hymn" and unknown_heading(value)):
             if current.lines or current.heading != "Bulletin":
                 sections.append(current)
             current = Section(value, [], rule["action"] if rule else "text", pending, rule or {})
             pending = []
         else:
             current.lines.append(value)
+        if current.action == "hymn" and re.search(current.rule.get("end_after", r"\bverses?\b"), value, re.I):
+            sections.append(current)
+            current = Section("Bulletin", [], "text")
     if current.lines or current.heading != "Bulletin":
         sections.append(current)
     return sections
