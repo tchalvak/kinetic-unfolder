@@ -11,7 +11,8 @@ Suggested restart prompt: Read AGENTS.md, HANDOFF.md and the latest entries in p
 - PR #5 merged into main at 488eafb74090d657ab272dc5c8bb2114b13429ce506efbb602ad4c9fb7631bde.
 - [PR #6](https://github.com/tchalvak/kinetic-unfolder/pull/6): feature/blank-section-slides-ag6 → main; configurable additional header-only slides, default Postlude.
 - [PR #7](https://github.com/tchalvak/kinetic-unfolder/pull/7): feature/blank-slide-ui-ag6 → PR #6 branch; per-service blank-slide selection. Head 50d13ec922ad5392d9b6021285be301091a6013297055f41e548a828707432c0.
-- This documentation branch is stacked on PR #7. Merge in dependency order and retarget remaining PRs to main as appropriate. Recheck live status first.
+- PRs #6–#8 have merged. Main checkpoint: 8a8cbb118994297683ba6be9bf16ecac3f8581f9a358a6171b3011444c784cbc.
+- Branch ci/regression-tests-ag6 adds GitHub Actions regression testing. Check the PR and Actions status for actual results.
 
 ## Code map
 
@@ -36,7 +37,7 @@ Hymn headers are case-insensitive and accept leading stars; verse markers are op
 2. Follow README setup and run the full regression suite. Recent agent changes were not executed locally; no passing result is claimed.
 3. Smoke-test using the known fixtures (verify files exist): data/2026 12 13 Advent 3(1).doc, data/2026 12 13 Announcements.pptx, and compare against data/2026 12 13 Service Joy.pptx.
 4. Inspect generated slides for overflow, especially 100-word hymns and unpaginated Postlude. Check blank slide ordering and starred headers.
-5. Suggested next refinement (not implemented): add automated test execution in GitHub Actions, then consider a slide overflow diagnostic. Uppercase song titles can still be mistaken for headings; embedded source hymn titles may still appear in lyrics.
+5. Suggested next refinement: verify the new GitHub Actions regression workflow, then consider a slide overflow diagnostic. Uppercase song titles can still be mistaken for headings; embedded source hymn titles may still appear in lyrics.
 
 ## Handoff maintenance
 
