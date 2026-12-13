@@ -133,7 +133,8 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
     for i, section in enumerate(sections):
         if section.action == "skip":
             continue
-        if matches(section.heading, output_config.get("blank_slide_before_sections", [])):
+        if (matches(section.heading, output_config.get("blank_slide_before_sections", []))
+                or section.heading in output_config.get("blank_slide_before_exact_headings", [])):
             add(section.heading, "", preserve_asterisks=section.action == "hymn")
         body = "\n".join(section.lines)
         limit = word_limit(section, input_config["word_limits"])
