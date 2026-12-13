@@ -114,13 +114,14 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
     warnings = []
-    def add(title, body, images=()):
+    def add(title, body, images=(), show_title=True):
         slide = deck.slides.add_slide(deck.slide_layouts[6])
         minimum = section_setting(title, output_config["minimum_font_sizes"], "points", 0)
         width = 7.5 if images else 12
         if images:
             slide.shapes.add_picture(BytesIO(images[-1]), Inches(8.5), Inches(1.7), width=Inches(4))
-        for value, y, height, size in [(title, .35, 1.2, 30), (body, 1.7, 5.3, 32)]:
+        boxes = [(title, .35, 1.2, 30), (body, 1.7, 5.3, 32)] if show_title else [(body, .35, 6.65, 32)]
+        for value, y, height, size in boxes:
             box = slide.shapes.add_textbox(Inches(.65), Inches(y), Inches(width), Inches(height))
             frame = box.text_frame
             frame.word_wrap = True
@@ -135,7 +136,7 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
             if i in hymns:
                 for lyric in hymn_text(hymns[i]):
                     for paragraph in chunks(lyric):
-                        add(section.heading, paragraph)
+                        add(section.heading, paragraph, show_title=False)
                 continue
             warnings.append(f"Missing hymn file: {section.heading}")
         elif section.action == "supplement":

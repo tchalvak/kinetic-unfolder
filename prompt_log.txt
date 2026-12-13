@@ -53,3 +53,6 @@ I pushed a minor change, pull it.
 In the output of meta informational elements like (text), (hymn), etc, could you disambiguate that that is just a categorization by coloring those meta designators in the ui
 
 PR on completion
+
+2026-12-12
+Don't include the name of the hymn in each of the hymn content slides

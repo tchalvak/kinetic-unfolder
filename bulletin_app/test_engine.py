@@ -75,3 +75,21 @@ def test_anthem_without_verses_and_starred_headings():
     assert sections[3].lines == ["Isaiah 61:1-4, 8-11"]
     assert sections[4].rule["consume_remaining"]
     assert matches("* Call to Worship", ["Call to Worship"])
+
+
+def test_hymn_lyrics_without_repeated_heading():
+    from engine import Section
+    hymn = Presentation()
+    for lyric in ["First verse", "Second verse"]:
+        slide = hymn.slides.add_slide(hymn.slide_layouts[6])
+        from pptx.util import Inches
+        slide.shapes.add_textbox(Inches(1), Inches(1), Inches(5), Inches(2)).text = lyric
+    source = BytesIO()
+    hymn.save(source)
+    source.seek(0)
+    data, warnings = generate([Section("Opening Hymn: Example", [], "hymn")], {0: source})
+    assert not warnings
+    slides = Presentation(BytesIO(data)).slides
+    assert len(slides) == 2
+    for slide, lyric in zip(slides, ["First verse", "Second verse"]):
+        assert [s.text for s in slide.shapes if s.has_text_frame] == [lyric]
