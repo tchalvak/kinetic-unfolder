@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass, field
-from capabilities import settings, matches, section_setting, paginate, limit_sentences
+from capabilities import settings, matches, section_setting, paginate, limit_sentences, word_limit
 from io import BytesIO
 from docx import Document
 from pptx import Presentation
@@ -15,6 +15,14 @@ class Section:
     images: list = field(default_factory=list)
     rule: dict = field(default_factory=dict)
 
+def unknown_heading(value):
+    # Conservative fallback for unstyled uppercase bulletin headings.
+    value = value.lstrip("* ").strip()
+    letters = [c for c in value if c.isalpha()]
+    return (len(letters) >= 3 and all(c.isupper() for c in letters)
+            and len(value.split()) <= 12 and not value.endswith((".", "!", "?"))
+            and not re.match(r"^(?:L|P|ALL|LEADER|PEOPLE|RESPONSE)\s*:", value))
+
 def parse(source, rules):
     sections = []
     current = Section("Bulletin", [], "text")
@@ -28,14 +36,26 @@ def parse(source, rules):
         value = p.text.strip()
         if not value:
             continue
-        rule = next((r for r in rules if re.search(r["heading"], value, re.I)), None)
-        if rule or p.style.name.startswith("Heading"):
+        if current.rule.get("consume_remaining"):
+            current.lines.append(value)
+            continue
+        heading_value = re.sub(r"^[\s*]+", "", value)
+        rule = next((r for r in rules if re.search(r["heading"], heading_value, re.I) or re.search(r["heading"], value, re.I)), None)
+        if current.action == "hymn" and not rule and re.search(current.rule.get("end_after", r"\bverses?\b"), value, re.I):
+            current.lines.append(value)
+            sections.append(current)
+            current = Section("Bulletin", [], "text")
+            continue
+        if rule or p.style.name.startswith("Heading") or unknown_heading(value):
             if current.lines or current.heading != "Bulletin":
                 sections.append(current)
             current = Section(value, [], rule["action"] if rule else "text", pending, rule or {})
             pending = []
         else:
             current.lines.append(value)
+        if current.action == "hymn" and re.search(current.rule.get("end_after", r"\bverses?\b"), value, re.I):
+            sections.append(current)
+            current = Section("Bulletin", [], "text")
     if current.lines or current.heading != "Bulletin":
         sections.append(current)
     return sections
@@ -49,7 +69,7 @@ def consolidate(sections, rules):
             names = rule["sections"]
             group = sections[i:i+len(names)]
             if len(group) == len(names) and all(matches(s.heading, [n]) for s, n in zip(group, names)):
-                result.append(Section(rule["title"], [line for s in group for line in [s.heading, *s.lines]], "text", group[0].images if rule.get("include_preceding_image") else [], {"single_slide": True}))
+                result.append(Section(rule["title"], [line for s in group for line in [s.heading.replace("*", "").strip() if s.action != "hymn" else s.heading, *s.lines]], "text", group[0].images if rule.get("include_preceding_image") else [], {"single_slide": True}))
                 i += len(names)
                 break
         else:
@@ -94,13 +114,16 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
     warnings = []
-    def add(title, body, images=()):
+    def add(title, body, images=(), show_title=True, preserve_asterisks=False):
+        if not preserve_asterisks:
+            title = title.replace("*", "").strip()
         slide = deck.slides.add_slide(deck.slide_layouts[6])
         minimum = section_setting(title, output_config["minimum_font_sizes"], "points", 0)
         width = 7.5 if images else 12
         if images:
             slide.shapes.add_picture(BytesIO(images[-1]), Inches(8.5), Inches(1.7), width=Inches(4))
-        for value, y, height, size in [(title, .35, 1.2, 30), (body, 1.7, 5.3, 32)]:
+        boxes = [(title, .35, 1.2, 30), (body, 1.7, 5.3, 32)] if show_title else [(body, .35, 6.65, 32)]
+        for value, y, height, size in boxes:
             box = slide.shapes.add_textbox(Inches(.65), Inches(y), Inches(width), Inches(height))
             frame = box.text_frame
             frame.word_wrap = True
@@ -111,11 +134,12 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
         if section.action == "skip":
             continue
         body = "\n".join(section.lines)
+        limit = word_limit(section, input_config["word_limits"])
         if section.action == "hymn":
             if i in hymns:
                 for lyric in hymn_text(hymns[i]):
-                    for paragraph in chunks(lyric):
-                        add(section.heading, paragraph)
+                    for paragraph in (paginate(lyric, limit) if limit is not None else chunks(lyric)):
+                        add(section.heading, paragraph, show_title=False)
                 continue
             warnings.append(f"Missing hymn file: {section.heading}")
         elif section.action == "supplement":
@@ -133,17 +157,16 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
                 if provider is None:
                     raise ValueError("No scripture provider configured")
                 text, attribution = provider(reference, translation)
-                for paragraph in chunks(text):
+                for paragraph in (paginate(text, limit) if limit is not None else chunks(text)):
                     add(f"{reference} — {attribution}", paragraph)
                 continue
             except (ValueError, requests.RequestException) as exc:
                 warnings.append(f"Warning: Scripture source unavailable: {reference} ({exc}) or add it manually")
         elif section.action != "text":
             raise ValueError(f"Unknown action: {section.action}")
-        limit = section_setting(section.heading, input_config["word_limits"], "max_words", None)
         pages = [body] if section.rule.get("single_slide") else paginate(body, limit) if limit is not None else chunks(body) or [""]
         for paragraph in pages:
-            add(section.heading, paragraph, section.images)
+            add(section.heading, paragraph, section.images, preserve_asterisks=section.action == "hymn")
     output = BytesIO()
     deck.save(output)
     return output.getvalue(), warnings

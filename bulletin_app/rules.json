@@ -2,8 +2,15 @@
   "translation": "CEB",
   "rules": [
     {
-      "heading": "(?i)^(Hymn|Opening Hymn|Closing Hymn|CHOIR ANTHEM|HYMN OF RESPONSE|Prayer Hymn)\\b",
-      "action": "hymn"
+      "heading": "^\\s*\\*?\\s*Postlude\\b",
+      "action": "text",
+      "consume_remaining": true,
+      "single_slide": true
+    },
+    {
+      "heading": "^\\s*\\*?\\s*(?:Prayer Hymn|Opening Hymn|Closing Hymn|Choir Anthem|Hymn Of Response|Hymn)\\b",
+      "action": "hymn",
+      "end_after": "\\bverses?\\b"
     },
     {
       "heading": "^(Scripture|Scripture Reading|Gospel Reading)\\b",

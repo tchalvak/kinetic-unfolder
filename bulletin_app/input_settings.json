@@ -5,6 +5,12 @@
         "Call to Worship"
       ],
       "max_words": 36
+    },
+    {
+      "actions": [
+        "hymn"
+      ],
+      "max_words": 100
     }
   ],
   "max_hymns": 7

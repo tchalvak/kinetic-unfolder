@@ -1,30 +1,52 @@
 import json
+from html import escape
 from pathlib import Path
 import streamlit as st
 from engine import parse, generate, scripture, consolidate
 from capabilities import settings, modernize, bind_hymns
 
 st.title("Kinetic Unfolder — Worship slides")
-config_text = st.text_area("Section rules (JSON)", (Path(__file__).parent / "rules.json").read_text(), height=280)
+st.caption("Technical data — section recognition and processing rules")
+config_text = st.text_area("Section rules (JSON)", (Path(__file__).parent / "rules.json").read_text(), height=120)
+inputs = settings("input_settings.json")
+st.markdown("**Words per slide**")
+for entry in inputs["word_limits"]:
+    label = ", ".join(entry.get("sections", []) + [a.title() + " (category)" for a in entry.get("actions", [])])
+    st.write(f"{label}: {entry['max_words']} words")
+st.caption("Other sections use the existing character limit unless configured otherwise. Single-slide sections bypass pagination.")
 bulletin = st.file_uploader("Church bulletin", type=["doc", "docx"])
 announcements = st.file_uploader("Announcements", type=["ppt", "pptx"])
 files = st.file_uploader("Optional hymn files in bulletin order", type=["ppt", "pptx"], accept_multiple_files=True)
-endpoint = st.text_input("Licensed scripture provider endpoint (HTTPS)")
-token = st.text_input("Provider token", type="password")
+endpoint = st.text_input("Optional Licensed scripture provider endpoint (HTTPS)")
+token = st.text_input("Optional Provider token", type="password")
 if bulletin:
     try:
         config = json.loads(config_text)
-        inputs = settings("input_settings.json")
         sections = consolidate(parse(modernize(bulletin, bulletin.name), config["rules"]), config.get("consolidation", []))
         translation = st.text_input("Bible translation", config.get("translation", "CEB"))
         hymns = bind_hymns(sections, [modernize(f, f.name) for f in files], inputs["max_hymns"])
+        category_colors = {
+            "text": ("#e2e8f0", "#334155"),
+            "hymn": ("#dbeafe", "#1e40af"),
+            "scripture": ("#ede9fe", "#5b21b6"),
+            "supplement": ("#d1fae5", "#065f46"),
+            "skip": ("#fef3c7", "#92400e"),
+        }
+        st.caption("Colored badges indicate processing categories, not bulletin content.")
         for i, section in enumerate(sections):
-            st.write(f"{i+1}. {section.heading} ({section.action})")
+            background, foreground = category_colors.get(section.action, category_colors["text"])
+            st.markdown(
+                f'<div>{i+1}. {escape(section.heading)} '
+                f'<span style="background:{background};color:{foreground};'
+                f'border-radius:0.35rem;padding:0.15rem 0.45rem;font-size:0.8em;'
+                f'font-weight:600;white-space:nowrap;">({escape(section.action)})</span></div>',
+                unsafe_allow_html=True,
+            )
             st.caption("\n".join(section.lines))
         if st.button("Generate presentation"):
             provider = lambda ref, tr: scripture(ref, tr, endpoint, token)
             supplements = {"announcements": modernize(announcements, announcements.name)} if announcements else {}
-            data, warnings = generate(sections, hymns, translation, provider, supplements)
+            data, warnings = generate(sections, hymns, translation, provider, supplements, input_config=inputs)
             for warning in warnings:
                 st.warning(warning)
             st.download_button("Download PowerPoint", data, "worship.pptx")

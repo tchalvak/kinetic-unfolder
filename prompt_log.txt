@@ -27,3 +27,38 @@ add rule: Announcements section in resultant doc should result in a single slide
 As we go, add a prompt_log.txt and whenever you make a commit add the latest prompt to the prompt_log.txt
 
 treat **consolidation, pagination, font sizing, and supplementary document insertion as reusable rule capabilities**
+
+2026-12-12
+Pull branch main and update.
+Then move to a new branch and make all new changes there
+
+Broaden the header matches for hymns to be case insensitive.
+For hymns, allow a leading * character and spaces.
+Allow: Prayer Hymn|Opening Hymn|Choir Anthem|Hymn Of Response
+
+Ensure that with hymn sections if a line listing verses or that contains the word verses occurs, it ends that hymn section parsing and a new section will then commence after that. For example (Verses 1, 2, & 4) or (All verses) or (Verses *) or (all verses)  220 ends a hymn section.
+
+Make the postlude section a case where the text limit does not apply and can be exceeded. Postlude can thus contain all remaining content from the bulletin.
+
+Allow arbitrary unknown sections like: PASTORAL PRAYER/LORD'S PRAYER
+
+PR on completion.
+
+2026-12-12
+Three sections are being excluded after the "CHOIR ANTHEM" section, likely because the CHOIR ANTHEM section has no verse listing.  Hymn sections are allowed to have no verse listing, and then end when the next all caps heading occurs.  Always allow the * asterix character in section headings.
+
+2026-12-12
+I pushed a minor change, pull it.
+
+In the output of meta informational elements like (text), (hymn), etc, could you disambiguate that that is just a categorization by coloring those meta designators in the ui
+
+PR on completion
+
+2026-12-12
+Don't include the name of the hymn in each of the hymn content slides
+
+2026-12-12
+Allow certain section types to have a configurable increased word limit.  Hymns should get a higher word limit of 100.  It should be in config.  The word limits should be listed just under the json.  The json section itself can get an additional "technical data" bit of text and the textfield should be made shorter.
+
+2026-12-12
+Strip * from output headers except hymn type headers.
