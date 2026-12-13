@@ -43,3 +43,6 @@ Make the postlude section a case where the text limit does not apply and can be 
 Allow arbitrary unknown sections like: PASTORAL PRAYER/LORD'S PRAYER
 
 PR on completion.
+
+2026-12-12
+Three sections are being excluded after the "CHOIR ANTHEM" section, likely because the CHOIR ANTHEM section has no verse listing.  Hymn sections are allowed to have no verse listing, and then end when the next all caps heading occurs.  Always allow the * asterix character in section headings.

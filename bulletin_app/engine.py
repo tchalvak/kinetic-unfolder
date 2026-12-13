@@ -17,6 +17,7 @@ class Section:
 
 def unknown_heading(value):
     # Conservative fallback for unstyled uppercase bulletin headings.
+    value = value.lstrip("* ").strip()
     letters = [c for c in value if c.isalpha()]
     return (len(letters) >= 3 and all(c.isupper() for c in letters)
             and len(value.split()) <= 12 and not value.endswith((".", "!", "?"))
@@ -38,13 +39,14 @@ def parse(source, rules):
         if current.rule.get("consume_remaining"):
             current.lines.append(value)
             continue
-        rule = next((r for r in rules if re.search(r["heading"], value, re.I)), None)
+        heading_value = re.sub(r"^[\s*]+", "", value)
+        rule = next((r for r in rules if re.search(r["heading"], heading_value, re.I) or re.search(r["heading"], value, re.I)), None)
         if current.action == "hymn" and not rule and re.search(current.rule.get("end_after", r"\bverses?\b"), value, re.I):
             current.lines.append(value)
             sections.append(current)
             current = Section("Bulletin", [], "text")
             continue
-        if rule or p.style.name.startswith("Heading") or (current.action != "hymn" and unknown_heading(value)):
+        if rule or p.style.name.startswith("Heading") or unknown_heading(value):
             if current.lines or current.heading != "Bulletin":
                 sections.append(current)
             current = Section(value, [], rule["action"] if rule else "text", pending, rule or {})

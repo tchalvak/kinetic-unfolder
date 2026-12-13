@@ -11,6 +11,7 @@ def settings(name):
     return json.loads((ROOT / name).read_text())
 
 def matches(heading, names):
+    heading = re.sub(r"^[\s*]+", "", heading)
     return any(re.match(r"^" + re.escape(n) + r"\b", heading, re.I) for n in names)
 
 def section_setting(heading, entries, key, default):

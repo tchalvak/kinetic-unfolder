@@ -53,3 +53,25 @@ def test_hymn_boundaries_and_postlude():
     slides = Presentation(BytesIO(data)).slides
     assert len(slides) == 1
     assert "Final notice" in slides[0].shapes[1].text
+
+
+def test_anthem_without_verses_and_starred_headings():
+    import json
+    from pathlib import Path
+    from capabilities import matches
+    rules = json.loads(Path(__file__).with_name("rules.json").read_text())["rules"]
+    doc = Document()
+    for line in ["* CHOIR ANTHEM", "Song title", "* PASTORAL PRAYER/LORD'S PRAYER", "Prayer text", "* MOMENT OF REFLECTION", "Reflection text", "* Scripture", "Isaiah 61:1-4, 8-11", "* Postlude", "Closing music"]:
+        doc.add_paragraph(line)
+    source = BytesIO()
+    doc.save(source)
+    source.seek(0)
+    sections = parse(source, rules)
+    assert [s.heading for s in sections] == ["* CHOIR ANTHEM", "* PASTORAL PRAYER/LORD'S PRAYER", "* MOMENT OF REFLECTION", "* Scripture", "* Postlude"]
+    assert [s.action for s in sections] == ["hymn", "text", "text", "scripture", "text"]
+    assert sections[0].lines == ["Song title"]
+    assert sections[1].lines == ["Prayer text"]
+    assert sections[2].lines == ["Reflection text"]
+    assert sections[3].lines == ["Isaiah 61:1-4, 8-11"]
+    assert sections[4].rule["consume_remaining"]
+    assert matches("* Call to Worship", ["Call to Worship"])
