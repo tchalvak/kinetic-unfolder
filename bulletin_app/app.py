@@ -3,7 +3,7 @@ from html import escape
 from pathlib import Path
 import streamlit as st
 from engine import parse, generate, scripture, consolidate
-from capabilities import settings, modernize, bind_hymns
+from capabilities import settings, modernize, bind_hymns, matches
 
 st.title("Kinetic Unfolder — Worship slides")
 st.caption("Technical data — section recognition and processing rules")
@@ -23,6 +23,14 @@ if bulletin:
     try:
         config = json.loads(config_text)
         sections = consolidate(parse(modernize(bulletin, bulletin.name), config["rules"]), config.get("consolidation", []))
+        outputs = settings("output_settings.json")
+        eligible = list(dict.fromkeys(s.heading for s in sections if s.action != "skip"))
+        defaults = [heading for heading in eligible
+                    if matches(heading, outputs.get("blank_slide_before_sections", []))]
+        selected = st.multiselect("Insert blank slide before", eligible, default=defaults,
+                                  help="Adds a header-only slide before the selected section, without removing its content.")
+        outputs["blank_slide_before_sections"] = []
+        outputs["blank_slide_before_exact_headings"] = selected
         translation = st.text_input("Bible translation", config.get("translation", "CEB"))
         hymns = bind_hymns(sections, [modernize(f, f.name) for f in files], inputs["max_hymns"])
         category_colors = {
@@ -46,7 +54,7 @@ if bulletin:
         if st.button("Generate presentation"):
             provider = lambda ref, tr: scripture(ref, tr, endpoint, token)
             supplements = {"announcements": modernize(announcements, announcements.name)} if announcements else {}
-            data, warnings = generate(sections, hymns, translation, provider, supplements, input_config=inputs)
+            data, warnings = generate(sections, hymns, translation, provider, supplements, input_config=inputs, output_config=outputs)
             for warning in warnings:
                 st.warning(warning)
             st.download_button("Download PowerPoint", data, "worship.pptx")

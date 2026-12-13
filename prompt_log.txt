@@ -62,3 +62,17 @@ Allow certain section types to have a configurable increased word limit.  Hymns 
 
 2026-12-12
 Strip * from output headers except hymn type headers.
+
+2026-12-12
+PR merged.  pull main and split off again.  Add a configuration for including an ADDITIONAL contentless slide for certain sections.  For example, POSTLUDE currently contains a lot of content, so I just want to include a slide that goes before it that will be titled with the section header, and will be blank.  Thus the output will contain two POSTLUDE slides, the one being generated now which has no content, and the one that gets inserted before it with the header as normal, and skipped putting content into it.
+
+ (hereafter I will refer to such slides as "blank" even though they may have a header, by blank I mean blank of content, not headerless).
+
+PR on completion then suggest a next refinement to make, and implement that as a chained PR.
+
+2026-12-12
+PR merged.  pull main and split off again.  Add a configuration for including an ADDITIONAL contentless slide for certain sections.  For example, POSTLUDE currently contains a lot of content, so I just want to include a slide that goes before it that will be titled with the section header, and will be blank.  Thus the output will contain two POSTLUDE slides, the one being generated now which has no content, and the one that gets inserted before it with the header as normal, and skipped putting content into it.
+
+ (hereafter I will refer to such slides as "blank" even though they may have a header, by blank I mean blank of content, not headerless).
+
+PR on completion then suggest a next refinement to make, and implement that as a chained PR.

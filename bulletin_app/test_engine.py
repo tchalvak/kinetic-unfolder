@@ -49,7 +49,10 @@ def test_hymn_boundaries_and_postlude():
     assert all(s.lines[-1].lower().find("verses") >= 0 for s in sections if s.action == "hymn")
     assert sections[1].heading == "PASTORAL PRAYER/LORD'S PRAYER"
     assert sections[-1].lines[-2:] == ["ANNOUNCEMENTS", "Final notice"]
-    data, _ = generate([sections[-1]], {})
+    from capabilities import settings
+    output_config = settings("output_settings.json")
+    output_config["blank_slide_before_sections"] = []
+    data, _ = generate([sections[-1]], {}, output_config=output_config)
     slides = Presentation(BytesIO(data)).slides
     assert len(slides) == 1
     assert "Final notice" in slides[0].shapes[1].text
@@ -122,3 +125,19 @@ def test_output_heading_asterisks():
     assert slides[0].shapes[0].text == "Call to Worship"
     assert slides[0].shapes[1].text == "Response *"
     assert slides[1].shapes[0].text == "* Opening Hymn"
+
+
+def test_blank_slide_before_section():
+    from engine import Section
+    from capabilities import settings
+    config = settings("output_settings.json")
+    sections = [Section("Welcome", ["Welcome text"], "text"),
+                Section("* POSTLUDE", ["Closing music"], "text", rule={"single_slide": True})]
+    data, _ = generate(sections, {}, output_config=config)
+    slides = Presentation(BytesIO(data)).slides
+    assert len(slides) == 3
+    assert [s.text for s in slides[1].shapes if s.has_text_frame] == ["POSTLUDE", ""]
+    assert [s.text for s in slides[2].shapes if s.has_text_frame] == ["POSTLUDE", "Closing music"]
+    config["blank_slide_before_sections"] = []
+    data, _ = generate(sections, {}, output_config=config)
+    assert len(Presentation(BytesIO(data)).slides) == 2
