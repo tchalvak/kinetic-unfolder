@@ -137,7 +137,7 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
                     add(f"{reference} — {attribution}", paragraph)
                 continue
             except (ValueError, requests.RequestException) as exc:
-                warnings.append(f"Scripture unavailable: {reference} ({exc})")
+                warnings.append(f"Warning: Scripture source unavailable: {reference} ({exc}) or add it manually")
         elif section.action != "text":
             raise ValueError(f"Unknown action: {section.action}")
         limit = section_setting(section.heading, input_config["word_limits"], "max_words", None)
