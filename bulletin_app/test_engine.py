@@ -93,3 +93,23 @@ def test_hymn_lyrics_without_repeated_heading():
     assert len(slides) == 2
     for slide, lyric in zip(slides, ["First verse", "Second verse"]):
         assert [s.text for s in slide.shapes if s.has_text_frame] == [lyric]
+
+
+def test_hymn_category_word_limit():
+    from engine import Section
+    from capabilities import settings, word_limit
+    from pptx.util import Inches
+    config = settings("input_settings.json")
+    section = Section("* Choir Anthem", [], "hymn")
+    assert word_limit(section, config["word_limits"]) == 100
+    hymn = Presentation()
+    slide = hymn.slides.add_slide(hymn.slide_layouts[6])
+    slide.shapes.add_textbox(Inches(1), Inches(1), Inches(5), Inches(2)).text = " ".join(["lyric"] * 101)
+    source = BytesIO()
+    hymn.save(source)
+    source.seek(0)
+    data, warnings = generate([section], {0: source}, input_config=config)
+    assert not warnings
+    slides = Presentation(BytesIO(data)).slides
+    assert [len(s.shapes[0].text.split()) for s in slides] == [100, 1]
+    assert word_limit(section, [{"sections": ["Choir Anthem"], "max_words": 50}, {"actions": ["hymn"], "max_words": 100}]) == 50

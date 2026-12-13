@@ -6,7 +6,14 @@ from engine import parse, generate, scripture, consolidate
 from capabilities import settings, modernize, bind_hymns
 
 st.title("Kinetic Unfolder — Worship slides")
-config_text = st.text_area("Section rules (JSON)", (Path(__file__).parent / "rules.json").read_text(), height=280)
+st.caption("Technical data — section recognition and processing rules")
+config_text = st.text_area("Section rules (JSON)", (Path(__file__).parent / "rules.json").read_text(), height=120)
+inputs = settings("input_settings.json")
+st.markdown("**Words per slide**")
+for entry in inputs["word_limits"]:
+    label = ", ".join(entry.get("sections", []) + [a.title() + " (category)" for a in entry.get("actions", [])])
+    st.write(f"{label}: {entry['max_words']} words")
+st.caption("Other sections use the existing character limit unless configured otherwise. Single-slide sections bypass pagination.")
 bulletin = st.file_uploader("Church bulletin", type=["doc", "docx"])
 announcements = st.file_uploader("Announcements", type=["ppt", "pptx"])
 files = st.file_uploader("Optional hymn files in bulletin order", type=["ppt", "pptx"], accept_multiple_files=True)
@@ -15,7 +22,6 @@ token = st.text_input("Optional Provider token", type="password")
 if bulletin:
     try:
         config = json.loads(config_text)
-        inputs = settings("input_settings.json")
         sections = consolidate(parse(modernize(bulletin, bulletin.name), config["rules"]), config.get("consolidation", []))
         translation = st.text_input("Bible translation", config.get("translation", "CEB"))
         hymns = bind_hymns(sections, [modernize(f, f.name) for f in files], inputs["max_hymns"])
@@ -40,7 +46,7 @@ if bulletin:
         if st.button("Generate presentation"):
             provider = lambda ref, tr: scripture(ref, tr, endpoint, token)
             supplements = {"announcements": modernize(announcements, announcements.name)} if announcements else {}
-            data, warnings = generate(sections, hymns, translation, provider, supplements)
+            data, warnings = generate(sections, hymns, translation, provider, supplements, input_config=inputs)
             for warning in warnings:
                 st.warning(warning)
             st.download_button("Download PowerPoint", data, "worship.pptx")

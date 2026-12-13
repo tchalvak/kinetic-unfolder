@@ -17,6 +17,14 @@ def matches(heading, names):
 def section_setting(heading, entries, key, default):
     return next((e[key] for e in entries if matches(heading, e["sections"])), default)
 
+def word_limit(section, entries):
+    # Named section overrides take precedence over category defaults.
+    for entry in entries:
+        if matches(section.heading, entry.get("sections", [])):
+            return entry["max_words"]
+    return next((entry["max_words"] for entry in entries
+                 if section.action in entry.get("actions", [])), None)
+
 def paginate(text, limit):
     if limit < 1:
         raise ValueError("Word limit must be positive")

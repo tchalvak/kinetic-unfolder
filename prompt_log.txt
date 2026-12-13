@@ -56,3 +56,6 @@ PR on completion
 
 2026-12-12
 Don't include the name of the hymn in each of the hymn content slides
+
+2026-12-12
+Allow certain section types to have a configurable increased word limit.  Hymns should get a higher word limit of 100.  It should be in config.  The word limits should be listed just under the json.  The json section itself can get an additional "technical data" bit of text and the textfield should be made shorter.

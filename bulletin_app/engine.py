@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass, field
-from capabilities import settings, matches, section_setting, paginate, limit_sentences
+from capabilities import settings, matches, section_setting, paginate, limit_sentences, word_limit
 from io import BytesIO
 from docx import Document
 from pptx import Presentation
@@ -132,10 +132,11 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
         if section.action == "skip":
             continue
         body = "\n".join(section.lines)
+        limit = word_limit(section, input_config["word_limits"])
         if section.action == "hymn":
             if i in hymns:
                 for lyric in hymn_text(hymns[i]):
-                    for paragraph in chunks(lyric):
+                    for paragraph in (paginate(lyric, limit) if limit is not None else chunks(lyric)):
                         add(section.heading, paragraph, show_title=False)
                 continue
             warnings.append(f"Missing hymn file: {section.heading}")
@@ -154,14 +155,13 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
                 if provider is None:
                     raise ValueError("No scripture provider configured")
                 text, attribution = provider(reference, translation)
-                for paragraph in chunks(text):
+                for paragraph in (paginate(text, limit) if limit is not None else chunks(text)):
                     add(f"{reference} — {attribution}", paragraph)
                 continue
             except (ValueError, requests.RequestException) as exc:
                 warnings.append(f"Warning: Scripture source unavailable: {reference} ({exc}) or add it manually")
         elif section.action != "text":
             raise ValueError(f"Unknown action: {section.action}")
-        limit = section_setting(section.heading, input_config["word_limits"], "max_words", None)
         pages = [body] if section.rule.get("single_slide") else paginate(body, limit) if limit is not None else chunks(body) or [""]
         for paragraph in pages:
             add(section.heading, paragraph, section.images)
