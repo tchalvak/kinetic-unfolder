@@ -113,3 +113,12 @@ def test_hymn_category_word_limit():
     slides = Presentation(BytesIO(data)).slides
     assert [len(s.shapes[0].text.split()) for s in slides] == [100, 1]
     assert word_limit(section, [{"sections": ["Choir Anthem"], "max_words": 50}, {"actions": ["hymn"], "max_words": 100}]) == 50
+
+
+def test_output_heading_asterisks():
+    from engine import Section
+    data, _ = generate([Section("* Call to Worship", ["Response *"], "text"), Section("* Opening Hymn", ["Song"], "hymn")], {})
+    slides = Presentation(BytesIO(data)).slides
+    assert slides[0].shapes[0].text == "Call to Worship"
+    assert slides[0].shapes[1].text == "Response *"
+    assert slides[1].shapes[0].text == "* Opening Hymn"

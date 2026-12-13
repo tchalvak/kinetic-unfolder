@@ -69,7 +69,7 @@ def consolidate(sections, rules):
             names = rule["sections"]
             group = sections[i:i+len(names)]
             if len(group) == len(names) and all(matches(s.heading, [n]) for s, n in zip(group, names)):
-                result.append(Section(rule["title"], [line for s in group for line in [s.heading, *s.lines]], "text", group[0].images if rule.get("include_preceding_image") else [], {"single_slide": True}))
+                result.append(Section(rule["title"], [line for s in group for line in [s.heading.replace("*", "").strip() if s.action != "hymn" else s.heading, *s.lines]], "text", group[0].images if rule.get("include_preceding_image") else [], {"single_slide": True}))
                 i += len(names)
                 break
         else:
@@ -114,7 +114,9 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
     warnings = []
-    def add(title, body, images=(), show_title=True):
+    def add(title, body, images=(), show_title=True, preserve_asterisks=False):
+        if not preserve_asterisks:
+            title = title.replace("*", "").strip()
         slide = deck.slides.add_slide(deck.slide_layouts[6])
         minimum = section_setting(title, output_config["minimum_font_sizes"], "points", 0)
         width = 7.5 if images else 12
@@ -164,7 +166,7 @@ def generate(sections, hymns, translation="CEB", provider=None, supplements=None
             raise ValueError(f"Unknown action: {section.action}")
         pages = [body] if section.rule.get("single_slide") else paginate(body, limit) if limit is not None else chunks(body) or [""]
         for paragraph in pages:
-            add(section.heading, paragraph, section.images)
+            add(section.heading, paragraph, section.images, preserve_asterisks=section.action == "hymn")
     output = BytesIO()
     deck.save(output)
     return output.getvalue(), warnings
