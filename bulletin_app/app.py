@@ -1,4 +1,5 @@
 import json
+from html import escape
 from pathlib import Path
 import streamlit as st
 from engine import parse, generate, scripture, consolidate
@@ -18,8 +19,23 @@ if bulletin:
         sections = consolidate(parse(modernize(bulletin, bulletin.name), config["rules"]), config.get("consolidation", []))
         translation = st.text_input("Bible translation", config.get("translation", "CEB"))
         hymns = bind_hymns(sections, [modernize(f, f.name) for f in files], inputs["max_hymns"])
+        category_colors = {
+            "text": ("#e2e8f0", "#334155"),
+            "hymn": ("#dbeafe", "#1e40af"),
+            "scripture": ("#ede9fe", "#5b21b6"),
+            "supplement": ("#d1fae5", "#065f46"),
+            "skip": ("#fef3c7", "#92400e"),
+        }
+        st.caption("Colored badges indicate processing categories, not bulletin content.")
         for i, section in enumerate(sections):
-            st.write(f"{i+1}. {section.heading} ({section.action})")
+            background, foreground = category_colors.get(section.action, category_colors["text"])
+            st.markdown(
+                f'<div>{i+1}. {escape(section.heading)} '
+                f'<span style="background:{background};color:{foreground};'
+                f'border-radius:0.35rem;padding:0.15rem 0.45rem;font-size:0.8em;'
+                f'font-weight:600;white-space:nowrap;">({escape(section.action)})</span></div>',
+                unsafe_allow_html=True,
+            )
             st.caption("\n".join(section.lines))
         if st.button("Generate presentation"):
             provider = lambda ref, tr: scripture(ref, tr, endpoint, token)

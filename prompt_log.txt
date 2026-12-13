@@ -46,3 +46,10 @@ PR on completion.
 
 2026-12-12
 Three sections are being excluded after the "CHOIR ANTHEM" section, likely because the CHOIR ANTHEM section has no verse listing.  Hymn sections are allowed to have no verse listing, and then end when the next all caps heading occurs.  Always allow the * asterix character in section headings.
+
+2026-12-12
+I pushed a minor change, pull it.
+
+In the output of meta informational elements like (text), (hymn), etc, could you disambiguate that that is just a categorization by coloring those meta designators in the ui
+
+PR on completion
