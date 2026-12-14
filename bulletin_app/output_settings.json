@@ -7,7 +7,7 @@
       "points": 44
     }
   ],
-  "max-announcement-sentences": 6,
+  "max-announcement-sentences": 10,
   "blank_slide_before_sections": [
     "Postlude"
   ]
