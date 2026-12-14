@@ -8,6 +8,9 @@ source .venv/bin/activate
 
 pip install -r bulletin_app/requirements.txt
 
+// Optionally for tests:
+python -m pip install pytest
+
 # Make executable
 sudo chmod ug+rwXx ./run.sh
 
@@ -29,6 +32,7 @@ With the virtual environment activated:
 ```sh
 python -m pip install pytest
 python -m pytest bulletin_app
+./test.sh # Simple wrapper
 ```
 
 Legacy .doc and .ppt conversion requires LibreOffice (soffice on PATH).
