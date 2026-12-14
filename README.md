@@ -8,6 +8,9 @@ source .venv/bin/activate
 
 pip install -r bulletin_app/requirements.txt
 
+// Optionally for tests:
+python -m pip install pytest
+
 # Make executable
 sudo chmod ug+rwXx ./run.sh
 
@@ -29,6 +32,9 @@ With the virtual environment activated:
 ```sh
 python -m pip install pytest
 python -m pytest bulletin_app
+./test.sh # Simple wrapper
 ```
 
 Legacy .doc and .ppt conversion requires LibreOffice (soffice on PATH).
+
+GitHub Actions runs the regression suite on pull requests and pushes to main, and supports manual runs from the Actions tab. See `.github/workflows/regression-tests.yml`. The CI suite uses in-memory fixtures and does not require scripture credentials or LibreOffice; legacy file conversion and visual slide layout still need separate smoke tests.

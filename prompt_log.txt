@@ -79,3 +79,9 @@ PR on completion then suggest a next refinement to make, and implement that as a
 
 2026-12-12
 Make one additional PR that will help this repo be resumable in the future, as I am going to conclude for tonight and wish to resume this smoothly in the future.  Perhaps include a place for the [https://chatgpt.com/c/6b1dc3e8-bf24-83ea-aaf8-a0d86f0c2ad0](https://chatgpt.com/c/6b1dc3e8-bf24-83ea-aaf8-a0d86f0c2ad0) chat url so that I can get back to it, and other ways that software engineers make the process resumable.
+
+2026-12-12
+Merged.  Rebase and then PR a github action to run regression tests.
+
+2026-12-14
+Add comments around the test failure points, commit and push
