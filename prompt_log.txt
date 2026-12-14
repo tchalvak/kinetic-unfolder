@@ -82,3 +82,6 @@ Make one additional PR that will help this repo be resumable in the future, as I
 
 2026-12-12
 Merged.  Rebase and then PR a github action to run regression tests.
+
+2026-12-14
+Add comments around the test failure points, commit and push

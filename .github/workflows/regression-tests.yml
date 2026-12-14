@@ -14,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
+      # Known CI failure (run 49056177383): checkout could not fetch the PR
+      # synthetic merge commit (remote ref missing, git exit 128) after three attempts.
+      # Dependency installation and pytest never ran. Check PR merge-ref availability
+      # and rerun before diagnosing test assertions. Keep merge-result testing intact.
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -22,5 +26,6 @@ jobs:
           cache-dependency-path: bulletin_app/requirements.txt
       - name: Install dependencies
         run: python -m pip install -r bulletin_app/requirements.txt
+      # Not reached in the failed run above; no regression assertion failure observed.
       - name: Run regression tests
         run: python -m pytest bulletin_app -v
